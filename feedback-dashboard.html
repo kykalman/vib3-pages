@@ -1,0 +1,1439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Feedback Dashboard</title>
+<style>
+  :root {
+    --bg: #0f1115;
+    --bg-2: #161922;
+    --surface: #1c2030;
+    --surface-2: #232838;
+    --border: #2a3042;
+    --border-strong: #3a4258;
+    --text: #e6e9f2;
+    --text-dim: #9aa3b8;
+    --text-mute: #6b7388;
+    --accent: #6366f1;
+    --accent-2: #8b5cf6;
+    --accent-soft: rgba(99, 102, 241, 0.15);
+    --green: #10b981;
+    --amber: #f59e0b;
+    --red: #ef4444;
+    --shadow: 0 10px 30px rgba(0,0,0,0.35);
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Inter", Roboto, Helvetica, Arial, sans-serif;
+    background: linear-gradient(180deg, #0b0d12 0%, #0f1115 100%);
+    color: var(--text);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .container {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 32px 28px 80px;
+  }
+
+  /* Header */
+  .header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+  .header h1 {
+    margin: 0 0 6px 0;
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .header .sub {
+    color: var(--text-dim);
+    font-size: 14px;
+  }
+  .header-actions {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .search {
+    position: relative;
+    width: 320px;
+  }
+  .search input {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 10px 12px 10px 38px;
+    border-radius: 10px;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .search input:focus {
+    border-color: var(--accent);
+    background: var(--surface-2);
+  }
+  .search svg {
+    position: absolute;
+    top: 50%;
+    left: 12px;
+    transform: translateY(-50%);
+    color: var(--text-mute);
+  }
+
+  /* Stats row */
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+  .stat {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 18px;
+  }
+  .stat .label {
+    color: var(--text-dim);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 8px;
+  }
+  .stat .value {
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .stat .value.small { font-size: 18px; }
+
+  /* List (single column) */
+  .grid {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 20px;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s, transform 0.05s;
+    display: grid;
+    grid-template-columns: 1fr auto auto auto auto;
+    align-items: center;
+    gap: 22px;
+  }
+  .card:hover {
+    border-color: var(--border-strong);
+    background: var(--surface-2);
+  }
+  .card:active { transform: translateY(1px); }
+  .card-main {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+  }
+  .card-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .card-title {
+    font-weight: 600;
+    font-size: 15px;
+    letter-spacing: -0.01em;
+    line-height: 1.35;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .card-index {
+    color: var(--text-mute);
+    font-size: 12px;
+    font-weight: 500;
+    width: 26px;
+    flex-shrink: 0;
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--accent-soft);
+    color: #c7c9ff;
+    border: 1px solid rgba(99,102,241,0.3);
+    border-radius: 999px;
+    padding: 4px 9px;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .badge.green { background: rgba(16,185,129,0.12); color: #6ee7b7; border-color: rgba(16,185,129,0.3); }
+  .badge.amber { background: rgba(245,158,11,0.12); color: #fcd34d; border-color: rgba(245,158,11,0.3); }
+  .badge.red { background: rgba(239,68,68,0.12); color: #fca5a5; border-color: rgba(239,68,68,0.3); }
+
+  .person-col {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 160px;
+  }
+  .person-col .role {
+    color: var(--text-mute);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .person {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text);
+    font-size: 13px;
+  }
+  .avatar {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 11px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .avatar.lg {
+    width: 32px;
+    height: 32px;
+    font-size: 13px;
+  }
+
+  .feedback-count {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--text-dim);
+    font-size: 12px;
+    background: var(--bg-2);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 4px 10px;
+    white-space: nowrap;
+  }
+  .feedback-count.has {
+    color: #c7c9ff;
+    border-color: rgba(99,102,241,0.3);
+    background: var(--accent-soft);
+  }
+  .open-arrow {
+    color: var(--text-mute);
+    font-size: 18px;
+    line-height: 1;
+  }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(8, 10, 14, 0.6);
+    backdrop-filter: blur(4px);
+    display: none;
+    z-index: 100;
+  }
+  .modal-backdrop.open { display: block; }
+
+  .panel {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: min(640px, 92vw);
+    background: var(--bg-2);
+    border-left: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    z-index: 101;
+    transform: translateX(100%);
+    transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+    display: flex;
+    flex-direction: column;
+  }
+  .panel.open { transform: translateX(0); }
+
+  .panel-head {
+    padding: 22px 26px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .panel-head h2 {
+    margin: 0 0 6px 0;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .panel-head .meta {
+    color: var(--text-dim);
+    font-size: 12px;
+  }
+  .close-btn {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s, color 0.15s;
+    flex-shrink: 0;
+  }
+  .close-btn:hover { background: var(--surface); color: var(--text); }
+
+  .panel-body {
+    overflow-y: auto;
+    padding: 20px 26px 30px;
+    flex: 1;
+  }
+
+  .panel-section {
+    margin-bottom: 26px;
+  }
+  .panel-section h3 {
+    margin: 0 0 12px 0;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-mute);
+  }
+
+  .responsibles {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .resp-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+  }
+  .resp-card .role-tag {
+    font-size: 11px;
+    color: var(--text-mute);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 8px;
+  }
+  .resp-card .person-name {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+  .resp-card .name { font-weight: 600; font-size: 14px; }
+  .resp-card .email { font-size: 12px; color: var(--text-dim); }
+
+  .doc-block {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 18px;
+    line-height: 1.6;
+    font-size: 14px;
+    color: var(--text);
+  }
+  .doc-block h4 {
+    margin: 0 0 10px 0;
+    font-size: 14px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .doc-block p { margin: 0 0 10px 0; color: var(--text-dim); }
+  .doc-block ul { margin: 6px 0 10px; padding-left: 18px; color: var(--text-dim); }
+  .doc-block li { margin-bottom: 4px; }
+  .doc-block .doc-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: #c7c9ff;
+    background: var(--accent-soft);
+    border: 1px solid rgba(99,102,241,0.3);
+    padding: 6px 10px;
+    border-radius: 8px;
+    font-size: 12px;
+    text-decoration: none;
+    margin-top: 4px;
+  }
+
+  /* Feedback */
+  .feedback-form {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+  }
+  .feedback-form textarea {
+    width: 100%;
+    min-height: 90px;
+    background: var(--bg-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    padding: 10px 12px;
+    font-family: inherit;
+    font-size: 14px;
+    resize: vertical;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .feedback-form textarea:focus { border-color: var(--accent); }
+
+  .file-area {
+    margin-top: 10px;
+    border: 1.5px dashed var(--border-strong);
+    border-radius: 8px;
+    padding: 14px;
+    text-align: center;
+    color: var(--text-dim);
+    font-size: 13px;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .file-area:hover, .file-area.drag {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: #c7c9ff;
+  }
+  .file-area input[type="file"] { display: none; }
+
+  .preview-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .preview {
+    width: 70px;
+    height: 70px;
+    border-radius: 8px;
+    object-fit: cover;
+    border: 1px solid var(--border);
+    position: relative;
+  }
+  .preview-wrap { position: relative; }
+  .preview-remove {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    background: var(--red);
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 20px;
+    height: 20px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    line-height: 1;
+  }
+
+  .form-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 12px;
+    gap: 10px;
+  }
+  .hint { font-size: 11px; color: var(--text-mute); }
+  .btn {
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    color: white;
+    border: none;
+    padding: 9px 18px;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 13px;
+    cursor: pointer;
+    transition: opacity 0.15s, transform 0.05s;
+  }
+  .btn:hover { opacity: 0.92; }
+  .btn:active { transform: scale(0.98); }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .btn.secondary {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+  }
+
+  /* Comments */
+  .comments {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .comment {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+  }
+  .comment-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  .comment-author {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    font-size: 13px;
+  }
+  .comment-time {
+    font-size: 11px;
+    color: var(--text-mute);
+  }
+  .comment-body {
+    font-size: 13px;
+    line-height: 1.55;
+    color: var(--text);
+    white-space: pre-wrap;
+    word-wrap: break-word;
+  }
+  .comment-images {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+  }
+  .comment-images img {
+    width: 90px;
+    height: 90px;
+    border-radius: 6px;
+    object-fit: cover;
+    border: 1px solid var(--border);
+    cursor: pointer;
+  }
+  .comment-delete {
+    background: transparent;
+    border: none;
+    color: var(--text-mute);
+    cursor: pointer;
+    font-size: 12px;
+    padding: 4px 6px;
+    border-radius: 4px;
+  }
+  .comment-delete:hover { color: var(--red); background: rgba(239,68,68,0.08); }
+
+  .empty {
+    text-align: center;
+    color: var(--text-mute);
+    padding: 24px 16px;
+    font-size: 13px;
+    background: var(--surface);
+    border: 1px dashed var(--border);
+    border-radius: 10px;
+  }
+
+  /* Lightbox for images */
+  .lightbox {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.85);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 200;
+    cursor: zoom-out;
+  }
+  .lightbox.open { display: flex; }
+  .lightbox img { max-width: 92%; max-height: 92%; border-radius: 6px; }
+
+  @media (max-width: 900px) {
+    .card {
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    .person-col { min-width: 0; }
+  }
+  @media (max-width: 720px) {
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .responsibles { grid-template-columns: 1fr; }
+    .search { width: 100%; }
+    .header { flex-direction: column; align-items: stretch; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="header">
+    <div>
+      <h1>Feedback Dashboard</h1>
+      <div class="sub">List of functionalities with assignees and feedback</div>
+    </div>
+    <div class="header-actions">
+      <div class="search">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+        <input id="searchInput" type="text" placeholder="Search functionalities..." />
+      </div>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat">
+      <div class="label">Functionalities</div>
+      <div class="value" id="statTotal">0</div>
+    </div>
+    <div class="stat">
+      <div class="label">Total feedback</div>
+      <div class="value" id="statFeedback">0</div>
+    </div>
+    <div class="stat">
+      <div class="label">Without feedback</div>
+      <div class="value" id="statEmpty">0</div>
+    </div>
+    <div class="stat">
+      <div class="label">Active recipients</div>
+      <div class="value small" id="statRecipients">—</div>
+    </div>
+  </div>
+
+  <div class="grid" id="grid"></div>
+</div>
+
+<!-- Side Panel -->
+<div class="modal-backdrop" id="backdrop"></div>
+<aside class="panel" id="panel" aria-hidden="true">
+  <div class="panel-head">
+    <div>
+      <div class="meta" id="panelCategory">—</div>
+      <h2 id="panelTitle">—</h2>
+      <div class="meta" id="panelStatus">—</div>
+    </div>
+    <button class="close-btn" id="closeBtn" title="Close">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+    </button>
+  </div>
+  <div class="panel-body">
+
+    <div class="panel-section">
+      <h3>Assignees</h3>
+      <div class="responsibles" id="responsibles"></div>
+    </div>
+
+    <div class="panel-section">
+      <h3>Documentation · How it works</h3>
+      <div class="doc-block" id="docBlock"></div>
+    </div>
+
+    <div class="panel-section">
+      <h3>Leave feedback</h3>
+      <div class="feedback-form">
+        <textarea id="feedbackText" placeholder="Describe your feedback, notes, ideas..."></textarea>
+        <label class="file-area" id="fileArea">
+          <input type="file" id="fileInput" accept="image/*" multiple />
+          <div>
+            <strong>Attach images</strong> · drop here or click to select
+          </div>
+          <div class="hint" style="margin-top:4px;">PNG, JPG, GIF · multiple files allowed</div>
+        </label>
+        <div class="preview-row" id="previewRow"></div>
+        <div class="form-actions">
+          <span class="hint" id="formHint">Feedback is saved locally in your browser</span>
+          <button class="btn" id="submitBtn" disabled>Submit</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-section">
+      <h3>Feedback <span id="feedbackCounter" style="color:var(--text-mute); font-weight:500;"></span></h3>
+      <div id="commentsList"></div>
+    </div>
+
+  </div>
+</aside>
+
+<div class="lightbox" id="lightbox"><img id="lightboxImg" /></div>
+
+<script>
+  // ==== DATA ====
+  const FEATURES = [
+    {
+      id: "f01",
+      title: "Business audit",
+      category: "Audit",
+      status: "active",
+      receiver: { name: "Aistė Petraitytė", email: "aiste.p@company.lt" },
+      giver:    { name: "Saulius Kazlauskas", email: "saulius.k@company.lt" },
+      doc: {
+        intro: "Comprehensive audit of the client's business: target audience, business model, value proposition, unit economics and marketing funnel.",
+        steps: [
+          "Collect questionnaire and brief from the client",
+          "Analyze financial and marketing metrics",
+          "Identify bottlenecks and growth opportunities",
+          "Compile a summary report with recommendations"
+        ],
+        outcome: "The output is a PDF report with baseline metrics and a prioritized list of improvements."
+      }
+    },
+    {
+      id: "f02",
+      title: "Backoffice",
+      category: "Internal",
+      status: "active",
+      receiver: { name: "Mantas Jankauskas", email: "mantas.j@company.lt" },
+      giver:    { name: "Ona Šimkutė", email: "ona.s@company.lt" },
+      doc: {
+        intro: "Internal admin panel for managing users, projects, plans and operational activity across the platform.",
+        steps: [
+          "Manage client accounts and employees",
+          "Configure access permissions and roles",
+          "Invoicing and payment tracking",
+          "Activity logs and change audit"
+        ],
+        outcome: "The support team and managers get a single window for all operational tasks."
+      }
+    },
+    {
+      id: "f03",
+      title: "Meta ads account audit",
+      category: "Audit",
+      status: "active",
+      receiver: { name: "Eglė Stankevičiūtė", email: "egle.s@company.lt" },
+      giver:    { name: "Domantas Vilkas", email: "domantas.v@company.lt" },
+      doc: {
+        intro: "Automated audit of a Meta (Facebook/Instagram) ads account: campaign structure, creatives, audiences, budgets, pixel events.",
+        steps: [
+          "Connect Meta Ads API via OAuth",
+          "Pull campaigns / adsets / ads and metrics for the selected period",
+          "Run through heuristics (CTR, CPM, frequency, testing hypotheses)",
+          "Generate a report with recommendations and a health score"
+        ],
+        outcome: "Account health score 0-100 plus a list of specific optimization actions."
+      }
+    },
+    {
+      id: "f04",
+      title: "Google ads account audit",
+      category: "Audit",
+      status: "active",
+      receiver: { name: "Eglė Stankevičiūtė", email: "egle.s@company.lt" },
+      giver:    { name: "Domantas Vilkas", email: "domantas.v@company.lt" },
+      doc: {
+        intro: "Audit of a Google Ads account: Search, Performance Max, Display and Video campaigns. Review of conversions, keywords, negative lists, bids.",
+        steps: [
+          "Connect Google Ads API",
+          "Pull account / MCC data for 30 / 90 days",
+          "Review keyword quality and Quality Score",
+          "Audit conversion tracking and attribution",
+          "Build an optimization plan"
+        ],
+        outcome: "A full report with prioritized recommendations and an estimate of the potential ROAS uplift."
+      }
+    },
+    {
+      id: "f05",
+      title: "TikTok ads account audit",
+      category: "Audit",
+      status: "active",
+      receiver: { name: "Rūta Žukauskaitė", email: "ruta.z@company.lt" },
+      giver:    { name: "Domantas Vilkas", email: "domantas.v@company.lt" },
+      doc: {
+        intro: "Audit of TikTok Ads Manager: creative quality, hook rate, retention curves, audiences and spend.",
+        steps: [
+          "Integrate with TikTok Marketing API",
+          "Analyze video metrics (hook rate, hold rate, completion)",
+          "Segment by placement and audience",
+          "Benchmark against industry and recommend creative updates"
+        ],
+        outcome: "Creative performance analytics and a clear plan to refresh the video library."
+      }
+    },
+    {
+      id: "f06",
+      title: "Website audit",
+      category: "Audit",
+      status: "active",
+      receiver: { name: "Aistė Petraitytė", email: "aiste.p@company.lt" },
+      giver:    { name: "Ona Šimkutė", email: "ona.s@company.lt" },
+      doc: {
+        intro: "Technical and UX audit of the website: page speed, mobile experience, conversion funnel, SEO basics and tracking pixels.",
+        steps: [
+          "Lighthouse + Core Web Vitals",
+          "Audit of conversion pages (CTAs, forms, trust signals)",
+          "Verify installed pixels (Meta, Google, TikTok)",
+          "SEO audit: meta, OG, sitemap, robots, schema"
+        ],
+        outcome: "A report with prioritized fixes and the expected impact on CR."
+      }
+    },
+    {
+      id: "f07",
+      title: "Review audit",
+      category: "Audit",
+      status: "active",
+      receiver: { name: "Rūta Žukauskaitė", email: "ruta.z@company.lt" },
+      giver:    { name: "Saulius Kazlauskas", email: "saulius.k@company.lt" },
+      doc: {
+        intro: "Audit of customer reviews from Google Business, Trustpilot, App Store, marketplaces. Sentiment analysis, common complaints and strengths.",
+        steps: [
+          "Scrape / import reviews from sources",
+          "NLP sentiment and topic analysis",
+          "Cluster complaints and compliments",
+          "Recommendations on public response and product changes"
+        ],
+        outcome: "A sentiment dashboard plus a list of top issues prioritized by impact on conversion."
+      }
+    },
+    {
+      id: "f08",
+      title: "Research",
+      category: "Strategy",
+      status: "active",
+      receiver: { name: "Aistė Petraitytė", email: "aiste.p@company.lt" },
+      giver:    { name: "Mantas Jankauskas", email: "mantas.j@company.lt" },
+      doc: {
+        intro: "In-depth marketing research: market, competitors, audiences, consumer insights, niche trends.",
+        steps: [
+          "Define research questions",
+          "Collect quantitative and qualitative data",
+          "Analyze competitors and their positioning",
+          "Form insights and hypotheses"
+        ],
+        outcome: "A research deck with insights and a substantiated strategic recommendation."
+      }
+    },
+    {
+      id: "f09",
+      title: "Go-to-market strategy",
+      category: "Strategy",
+      status: "active",
+      receiver: { name: "Mantas Jankauskas", email: "mantas.j@company.lt" },
+      giver:    { name: "Aistė Petraitytė", email: "aiste.p@company.lt" },
+      doc: {
+        intro: "A full GTM strategy: positioning, ICP, channels, budget, KPIs, launch and scaling roadmap.",
+        steps: [
+          "Refine ICP and JTBD",
+          "Define positioning and messaging",
+          "Choose channels and allocate budget",
+          "Week-by-week launch plan and success metrics"
+        ],
+        outcome: "A GTM document plus an Excel model forecasting CAC, LTV and Payback."
+      }
+    },
+    {
+      id: "f10",
+      title: "Meta: Manage advertising campaign directly",
+      category: "Campaign Management",
+      status: "active",
+      receiver: { name: "Eglė Stankevičiūtė", email: "egle.s@company.lt" },
+      giver:    { name: "Domantas Vilkas", email: "domantas.v@company.lt" },
+      doc: {
+        intro: "Direct management of Meta ad campaigns from the platform UI: create, edit, publish and pause campaigns.",
+        steps: [
+          "Create campaign / adset / ad via the Marketing API",
+          "Upload creatives and configure targeting",
+          "Set budgets and schedule",
+          "Realtime monitoring of changes and spend pacing"
+        ],
+        outcome: "Marketers manage all Meta campaigns without leaving the platform."
+      }
+    },
+    {
+      id: "f11",
+      title: "Google: Manage advertising campaign directly",
+      category: "Campaign Management",
+      status: "active",
+      receiver: { name: "Eglė Stankevičiūtė", email: "egle.s@company.lt" },
+      giver:    { name: "Domantas Vilkas", email: "domantas.v@company.lt" },
+      doc: {
+        intro: "Direct management of Google Ads campaigns (Search, PMax, Display, Video) inside the platform.",
+        steps: [
+          "Authorize via the Google Ads API",
+          "CRUD operations on campaigns / ad groups / keywords / assets",
+          "Bid strategies and budget pacing",
+          "Alerts on spend anomalies"
+        ],
+        outcome: "Full control of Google campaigns without switching between interfaces."
+      }
+    },
+    {
+      id: "f12",
+      title: "TikTok: Manage advertising campaign directly",
+      category: "Campaign Management",
+      status: "active",
+      receiver: { name: "Rūta Žukauskaitė", email: "ruta.z@company.lt" },
+      giver:    { name: "Domantas Vilkas", email: "domantas.v@company.lt" },
+      doc: {
+        intro: "Manage TikTok Ads campaigns from the platform: launch, edit, pause, budgets, audiences and creatives.",
+        steps: [
+          "Connect TikTok Marketing API",
+          "Manage campaign / adgroup / ad",
+          "Upload video creatives and Spark Ads",
+          "Auto-rules for realtime optimization"
+        ],
+        outcome: "A convenient workflow for TikTok campaigns alongside other channels."
+      }
+    },
+    {
+      id: "f13",
+      title: "Optimization Center",
+      category: "Optimization",
+      status: "active",
+      receiver: { name: "Domantas Vilkas", email: "domantas.v@company.lt" },
+      giver:    { name: "Aistė Petraitytė", email: "aiste.p@company.lt" },
+      doc: {
+        intro: "An optimization hub that aggregates recommendations across all channels and applies them to campaigns with one click.",
+        steps: [
+          "Aggregate signals from audits and live campaigns",
+          "Generate actionable recommendations",
+          "One-click apply via the relevant channel API",
+          "Log results and A/B-measure impact"
+        ],
+        outcome: "Reduced time-to-action and a measurable ROAS uplift from recommendations."
+      }
+    },
+    {
+      id: "f14",
+      title: "Creative Generation",
+      category: "Creative",
+      status: "active",
+      receiver: { name: "Saulius Kazlauskas", email: "saulius.k@company.lt" },
+      giver:    { name: "Rūta Žukauskaitė", email: "ruta.z@company.lt" },
+      doc: {
+        intro: "Generation of static creatives (banners, carousels, posts) based on the client's brand and product using AI.",
+        steps: [
+          "Import brand kit: logo, fonts, palette",
+          "Brief form: product, offer, USP, audience",
+          "AI generation of images and copy",
+          "Export in formats for Meta / Google / TikTok"
+        ],
+        outcome: "Dozens of ready-made creative variants in minutes instead of days."
+      }
+    },
+    {
+      id: "f15",
+      title: "Video creative generation",
+      category: "Creative",
+      status: "active",
+      receiver: { name: "Saulius Kazlauskas", email: "saulius.k@company.lt" },
+      giver:    { name: "Rūta Žukauskaitė", email: "ruta.z@company.lt" },
+      doc: {
+        intro: "Generation of video creatives for TikTok / Reels / Shorts: AI hook, voiceover, edits, captions, music.",
+        steps: [
+          "Brief: product, hook ideas, length",
+          "Generate script and storyboard",
+          "Build scenes (AI video / stock / UGC templates)",
+          "Auto-captions, music, export in required aspect ratios"
+        ],
+        outcome: "Ready vertical videos for platforms with fast iteration."
+      }
+    }
+  ];
+
+  // ==== STATE ====
+  const STORAGE_KEY = "feedbackDashboard.v2"; // bumped to surface demo seed data
+  let activeFeatureId = null;
+  let pendingFiles = []; // {dataUrl, name}
+
+  function loadStore() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) return JSON.parse(raw);
+    } catch (e) {}
+    return null; // null = never seeded
+  }
+  function saveStore() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(feedbackStore)); } catch (e) {}
+  }
+
+  // ==== DEMO SEED ====
+  function buildMockImage(type, label) {
+    const bg = {
+      bug: "#1e1f24", chart: "#1a1d2a", table: "#1c2030",
+      form: "#1e2333", dashboard: "#1a1f2e"
+    }[type] || "#1c2030";
+    let body = "";
+    if (type === "bug") {
+      body = `
+        <rect x="14" y="50" width="292" height="56" rx="6" fill="rgba(239,68,68,0.12)" stroke="#ef4444" stroke-width="1"/>
+        <text x="28" y="76" fill="#fca5a5" font-family="monospace" font-size="11">⚠ ${label}</text>
+        <text x="28" y="94" fill="rgba(252,165,165,0.7)" font-family="monospace" font-size="10">at AdsManager.tsx:124:18</text>
+        <rect x="14" y="118" width="200" height="9" rx="3" fill="rgba(255,255,255,0.08)"/>
+        <rect x="14" y="134" width="160" height="9" rx="3" fill="rgba(255,255,255,0.08)"/>
+        <rect x="14" y="150" width="180" height="9" rx="3" fill="rgba(255,255,255,0.08)"/>`;
+    } else if (type === "chart") {
+      body = `
+        <text x="20" y="48" fill="rgba(255,255,255,0.7)" font-size="10" font-weight="600">${label}</text>
+        <line x1="20" y1="180" x2="300" y2="180" stroke="rgba(255,255,255,0.1)"/>
+        <line x1="20" y1="60" x2="20" y2="180" stroke="rgba(255,255,255,0.1)"/>
+        <polyline points="20,165 50,150 80,155 110,125 140,135 170,95 200,105 230,75 260,85 290,45" stroke="#6366f1" stroke-width="2.5" fill="none"/>
+        <polyline points="20,172 50,168 80,170 110,155 140,160 170,142 200,148 230,135 260,138 290,115" stroke="#10b981" stroke-width="2" fill="none" stroke-dasharray="4,4"/>`;
+    } else if (type === "table") {
+      let rows = "";
+      for (let i = 0; i < 4; i++) {
+        const y = 78 + i * 22;
+        rows += `
+          <line x1="14" y1="${y - 6}" x2="306" y2="${y - 6}" stroke="rgba(255,255,255,0.06)"/>
+          <rect x="14" y="${y}" width="80" height="8" rx="2" fill="rgba(255,255,255,0.18)"/>
+          <rect x="120" y="${y}" width="50" height="8" rx="2" fill="rgba(99,102,241,0.45)"/>
+          <rect x="200" y="${y}" width="40" height="8" rx="2" fill="rgba(16,185,129,0.45)"/>
+          <rect x="260" y="${y}" width="40" height="8" rx="2" fill="rgba(245,158,11,0.45)"/>`;
+      }
+      body = `<text x="14" y="58" fill="rgba(255,255,255,0.7)" font-size="10" font-weight="600">${label}</text>${rows}`;
+    } else if (type === "form") {
+      body = `
+        <text x="14" y="58" fill="rgba(255,255,255,0.7)" font-size="10" font-weight="600">${label}</text>
+        <rect x="14" y="70" width="292" height="26" rx="4" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.1)"/>
+        <rect x="20" y="80" width="60" height="6" rx="2" fill="rgba(255,255,255,0.18)"/>
+        <rect x="14" y="104" width="292" height="26" rx="4" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.1)"/>
+        <rect x="20" y="114" width="100" height="6" rx="2" fill="rgba(255,255,255,0.18)"/>
+        <rect x="14" y="138" width="180" height="34" rx="4" fill="rgba(99,102,241,0.25)" stroke="rgba(99,102,241,0.5)"/>
+        <text x="104" y="160" text-anchor="middle" fill="#c7c9ff" font-size="11" font-weight="600">Submit</text>`;
+    } else {
+      body = `
+        <text x="20" y="46" fill="rgba(255,255,255,0.7)" font-size="10" font-weight="600">${label}</text>
+        <rect x="14" y="54" width="92" height="50" rx="6" fill="rgba(99,102,241,0.18)"/>
+        <rect x="20" y="62" width="40" height="6" rx="2" fill="rgba(199,201,255,0.6)"/>
+        <text x="20" y="92" fill="#c7c9ff" font-size="14" font-weight="700">+18%</text>
+        <rect x="114" y="54" width="92" height="50" rx="6" fill="rgba(16,185,129,0.18)"/>
+        <rect x="120" y="62" width="40" height="6" rx="2" fill="rgba(110,231,183,0.6)"/>
+        <text x="120" y="92" fill="#6ee7b7" font-size="14" font-weight="700">€12.4K</text>
+        <rect x="214" y="54" width="92" height="50" rx="6" fill="rgba(245,158,11,0.18)"/>
+        <rect x="220" y="62" width="40" height="6" rx="2" fill="rgba(252,211,77,0.6)"/>
+        <text x="220" y="92" fill="#fcd34d" font-size="14" font-weight="700">2.4x</text>
+        <rect x="14" y="114" width="292" height="74" rx="6" fill="rgba(255,255,255,0.04)"/>
+        <polyline points="30,170 60,160 90,150 120,155 150,140 180,145 210,130 240,138 270,120 290,125" stroke="#8b5cf6" stroke-width="2.5" fill="none"/>`;
+    }
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="200" viewBox="0 0 320 200">
+      <rect width="320" height="200" fill="${bg}" rx="8"/>
+      <rect x="0" y="0" width="320" height="32" fill="rgba(255,255,255,0.04)"/>
+      <circle cx="14" cy="16" r="4" fill="#ef4444"/>
+      <circle cx="28" cy="16" r="4" fill="#f59e0b"/>
+      <circle cx="42" cy="16" r="4" fill="#10b981"/>
+      <rect x="80" y="10" width="160" height="12" rx="3" fill="rgba(255,255,255,0.06)"/>
+      ${body}
+    </svg>`;
+    return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
+  }
+
+  function seedDemoFeedback() {
+    const HOUR = 3600 * 1000;
+    const DAY = 24 * HOUR;
+    const now = Date.now();
+    return {
+      "f01": [
+        { ts: now - 5*DAY, author: "Saulius Kazlauskas",
+          text: "The unit economics section looks solid, but please break CAC down by channel. Right now the report feels too high-level for clients with multiple acquisition channels.",
+          images: [] },
+        { ts: now - 2*DAY - 4*HOUR, author: "Saulius Kazlauskas",
+          text: "Could we add a competitive benchmark section? Comparing the client against their top 3 competitors would make the recommendations much stronger.",
+          images: [buildMockImage("chart", "Competitive benchmark")] },
+        { ts: now - 6*HOUR, author: "Saulius Kazlauskas",
+          text: "Executive summary should be more visual. 3-4 key charts at the top would land better than a text-heavy intro for C-level readers.",
+          images: [] }
+      ],
+      "f03": [
+        { ts: now - 7*DAY, author: "Domantas Vilkas",
+          text: "The health-score formula feels off. CTR weight is too high — accounts with low spend can artificially boost their score. Suggest re-weighting toward spend × frequency × CTR.",
+          images: [buildMockImage("chart", "Health score distribution")] },
+        { ts: now - 4*DAY, author: "Domantas Vilkas",
+          text: "Tested with the Acme client account. Frequency analysis is excellent — found 3 ad sets with frequency > 5 that we wouldn't have caught manually.",
+          images: [] },
+        { ts: now - 1*DAY - 3*HOUR, author: "Domantas Vilkas",
+          text: "Can we add a section on iOS 14+ attribution? Many clients still don't understand the impact on their conversion reporting.",
+          images: [buildMockImage("table", "iOS 14+ attribution gap")] },
+        { ts: now - 45*60*1000, author: "Domantas Vilkas",
+          text: "Small thing — the PDF export has the wrong date format on the cover page. Shows '12/05/2026' but should be 'May 12, 2026' for our US clients.",
+          images: [buildMockImage("bug", "Date format mismatch")] }
+      ],
+      "f06": [
+        { ts: now - 4*DAY, author: "Ona Šimkutė",
+          text: "Lighthouse scores are accurate but the report doesn't explain WHY a metric is bad. Junior marketers don't know what LCP or CLS mean. We need plain-language explanations alongside the numbers.",
+          images: [] },
+        { ts: now - 2*DAY - 6*HOUR, author: "Ona Šimkutė",
+          text: "Pixel verification is a hit — caught a Meta pixel firing twice on a client site that no one noticed for 3 months.",
+          images: [buildMockImage("bug", "Duplicate pixel detected")] }
+      ],
+      "f10": [
+        { ts: now - 8*DAY, author: "Domantas Vilkas",
+          text: "Realtime budget pacing is super useful but missing alerts. We need to know when spend deviates +/-30% from plan, otherwise we're reacting too late.",
+          images: [buildMockImage("dashboard", "Spend pacing dashboard")] },
+        { ts: now - 3*DAY, author: "Domantas Vilkas",
+          text: "Bulk edit for ad sets would save hours. Right now I have to update each one individually when changing budgets across a campaign.",
+          images: [] },
+        { ts: now - 18*HOUR, author: "Domantas Vilkas",
+          text: "Found a bug — when duplicating a campaign, targeting from the original isn't copied. Have to set audience from scratch every time.",
+          images: [buildMockImage("bug", "Targeting not duplicated")] }
+      ],
+      "f14": [
+        { ts: now - 6*DAY, author: "Rūta Žukauskaitė",
+          text: "Brand kit import works well. Tested with 3 clients and all logos imported correctly. Color palette extraction is impressively accurate.",
+          images: [buildMockImage("form", "Brand kit import")] },
+        { ts: now - 3*DAY - 5*HOUR, author: "Rūta Žukauskaitė",
+          text: "AI copy generation needs more variety. After 5 generations the suggestions start to repeat — same hooks, same CTAs. Maybe add a 'creative mode' with higher temperature.",
+          images: [] },
+        { ts: now - 1*DAY, author: "Rūta Žukauskaitė",
+          text: "Export formats look good but TikTok variants need vertical 9:16 specifically. Currently exports as 4:5, which doesn't fit native TikTok placements.",
+          images: [
+            buildMockImage("table", "Export format matrix"),
+            buildMockImage("chart", "Aspect ratio coverage")
+          ] },
+        { ts: now - 4*HOUR, author: "Rūta Žukauskaitė",
+          text: "Quick request: a 'regenerate this section only' button. Right now if I like 2 of 3 elements I have to regenerate everything from scratch.",
+          images: [] }
+      ]
+    };
+  }
+
+  let feedbackStore = loadStore();
+  if (feedbackStore === null) {
+    feedbackStore = seedDemoFeedback();
+    saveStore();
+  }
+
+  // ==== UTILITIES ====
+  function initials(name) {
+    return name.split(" ").map(w => w[0]).filter(Boolean).slice(0, 2).join("").toUpperCase();
+  }
+  function colorFromName(name) {
+    const colors = [
+      "linear-gradient(135deg,#6366f1,#8b5cf6)",
+      "linear-gradient(135deg,#10b981,#06b6d4)",
+      "linear-gradient(135deg,#f59e0b,#ef4444)",
+      "linear-gradient(135deg,#ec4899,#8b5cf6)",
+      "linear-gradient(135deg,#0ea5e9,#6366f1)",
+      "linear-gradient(135deg,#14b8a6,#22c55e)",
+      "linear-gradient(135deg,#f97316,#f59e0b)"
+    ];
+    let h = 0;
+    for (const c of name) h = (h * 31 + c.charCodeAt(0)) | 0;
+    return colors[Math.abs(h) % colors.length];
+  }
+  function fmtTime(ts) {
+    const d = new Date(ts);
+    const now = new Date();
+    const diff = (now - d) / 1000;
+    if (diff < 60) return "just now";
+    if (diff < 3600) return Math.floor(diff/60) + " min ago";
+    if (diff < 86400) return Math.floor(diff/3600) + "h ago";
+    return d.toLocaleDateString("en-US", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
+  }
+  function escapeHtml(s) {
+    return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+  }
+
+  // ==== RENDER ====
+  function renderGrid(filter = "") {
+    const grid = document.getElementById("grid");
+    const term = filter.toLowerCase().trim();
+    const filtered = FEATURES.filter(f =>
+      !term ||
+      f.title.toLowerCase().includes(term) ||
+      f.category.toLowerCase().includes(term) ||
+      f.receiver.name.toLowerCase().includes(term) ||
+      f.giver.name.toLowerCase().includes(term)
+    );
+
+    grid.innerHTML = filtered.map((f, idx) => {
+      const count = (feedbackStore[f.id] || []).length;
+      return `
+        <div class="card" data-id="${f.id}">
+          <div class="card-main">
+            <div class="card-head">
+              <span class="card-index">${String(idx + 1).padStart(2, '0')}</span>
+              <div class="card-title">${escapeHtml(f.title)}</div>
+              <span class="badge">${escapeHtml(f.category)}</span>
+            </div>
+          </div>
+          <div class="person-col">
+            <span class="role">📥 Receives feedback</span>
+            <span class="person">
+              <span class="avatar" style="background:${colorFromName(f.receiver.name)}">${initials(f.receiver.name)}</span>
+              ${escapeHtml(f.receiver.name)}
+            </span>
+          </div>
+          <div class="person-col">
+            <span class="role">✍️ Gives feedback</span>
+            <span class="person">
+              <span class="avatar" style="background:${colorFromName(f.giver.name)}">${initials(f.giver.name)}</span>
+              ${escapeHtml(f.giver.name)}
+            </span>
+          </div>
+          <span class="feedback-count${count ? ' has' : ''}">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+            ${count}
+          </span>
+          <span class="open-arrow">›</span>
+        </div>
+      `;
+    }).join("");
+
+    grid.querySelectorAll(".card").forEach(card => {
+      card.addEventListener("click", () => openPanel(card.dataset.id));
+    });
+  }
+
+  function renderStats() {
+    document.getElementById("statTotal").textContent = FEATURES.length;
+    let total = 0;
+    let empty = 0;
+    const recipients = new Set();
+    FEATURES.forEach(f => {
+      const arr = feedbackStore[f.id] || [];
+      total += arr.length;
+      if (arr.length === 0) empty += 1;
+      recipients.add(f.receiver.name);
+    });
+    document.getElementById("statFeedback").textContent = total;
+    document.getElementById("statEmpty").textContent = empty;
+    document.getElementById("statRecipients").textContent = recipients.size + " people";
+  }
+
+  // ==== PANEL ====
+  function openPanel(id) {
+    const f = FEATURES.find(x => x.id === id);
+    if (!f) return;
+    activeFeatureId = id;
+    pendingFiles = [];
+
+    document.getElementById("panelTitle").textContent = f.title;
+    document.getElementById("panelCategory").textContent = f.category.toUpperCase();
+    document.getElementById("panelStatus").textContent = "ID: " + f.id;
+
+    document.getElementById("responsibles").innerHTML = `
+      <div class="resp-card">
+        <div class="role-tag">📥 Receives feedback</div>
+        <div class="person-name">
+          <span class="avatar lg" style="background:${colorFromName(f.receiver.name)}">${initials(f.receiver.name)}</span>
+          <div>
+            <div class="name">${escapeHtml(f.receiver.name)}</div>
+            <div class="email">${escapeHtml(f.receiver.email)}</div>
+          </div>
+        </div>
+      </div>
+      <div class="resp-card">
+        <div class="role-tag">✍️ Gives feedback</div>
+        <div class="person-name">
+          <span class="avatar lg" style="background:${colorFromName(f.giver.name)}">${initials(f.giver.name)}</span>
+          <div>
+            <div class="name">${escapeHtml(f.giver.name)}</div>
+            <div class="email">${escapeHtml(f.giver.email)}</div>
+          </div>
+        </div>
+      </div>
+    `;
+
+    const stepsHtml = f.doc.steps.map(s => `<li>${escapeHtml(s)}</li>`).join("");
+    document.getElementById("docBlock").innerHTML = `
+      <h4>📄 ${escapeHtml(f.title)} — overview</h4>
+      <p>${escapeHtml(f.doc.intro)}</p>
+      <strong style="font-size:13px;">How it works:</strong>
+      <ul>${stepsHtml}</ul>
+      <strong style="font-size:13px;">Outcome:</strong>
+      <p>${escapeHtml(f.doc.outcome)}</p>
+      <a class="doc-link" href="#" onclick="event.preventDefault(); alert('In production this would open full documentation in Notion / Confluence / Google Docs');">
+        🔗 Open full documentation
+      </a>
+    `;
+
+    document.getElementById("feedbackText").value = "";
+    document.getElementById("previewRow").innerHTML = "";
+    document.getElementById("submitBtn").disabled = true;
+
+    renderComments();
+    document.getElementById("backdrop").classList.add("open");
+    document.getElementById("panel").classList.add("open");
+    document.getElementById("panel").setAttribute("aria-hidden", "false");
+  }
+
+  function closePanel() {
+    document.getElementById("backdrop").classList.remove("open");
+    document.getElementById("panel").classList.remove("open");
+    document.getElementById("panel").setAttribute("aria-hidden", "true");
+    activeFeatureId = null;
+    pendingFiles = [];
+  }
+
+  function renderComments() {
+    const arr = (feedbackStore[activeFeatureId] || []).slice().reverse();
+    document.getElementById("feedbackCounter").textContent = arr.length ? `· ${arr.length}` : "";
+    const list = document.getElementById("commentsList");
+    if (arr.length === 0) {
+      list.innerHTML = `<div class="empty">No feedback yet. Be the first!</div>`;
+      return;
+    }
+    list.innerHTML = `<div class="comments">` + arr.map(c => `
+      <div class="comment">
+        <div class="comment-head">
+          <div class="comment-author">
+            <span class="avatar" style="background:${colorFromName(c.author)}">${initials(c.author)}</span>
+            <span><strong>${escapeHtml(c.author)}</strong></span>
+            <span class="comment-time">· ${fmtTime(c.ts)}</span>
+          </div>
+          <button class="comment-delete" data-ts="${c.ts}" title="Delete">✕</button>
+        </div>
+        <div class="comment-body">${escapeHtml(c.text || "")}</div>
+        ${c.images && c.images.length ? `<div class="comment-images">` +
+          c.images.map(img => `<img src="${img}" alt="" data-img />`).join("") +
+        `</div>` : ""}
+      </div>
+    `).join("") + `</div>`;
+
+    list.querySelectorAll("[data-img]").forEach(im => {
+      im.addEventListener("click", () => openLightbox(im.src));
+    });
+    list.querySelectorAll(".comment-delete").forEach(b => {
+      b.addEventListener("click", () => {
+        const ts = Number(b.dataset.ts);
+        if (!confirm("Delete this feedback?")) return;
+        feedbackStore[activeFeatureId] = (feedbackStore[activeFeatureId] || []).filter(x => x.ts !== ts);
+        saveStore();
+        renderComments();
+        renderGrid(document.getElementById("searchInput").value);
+        renderStats();
+      });
+    });
+  }
+
+  // ==== FORM ====
+  function setupForm() {
+    const text = document.getElementById("feedbackText");
+    const btn = document.getElementById("submitBtn");
+    const fileInput = document.getElementById("fileInput");
+    const fileArea = document.getElementById("fileArea");
+    const previewRow = document.getElementById("previewRow");
+
+    function updateBtn() {
+      const hasContent = text.value.trim().length > 0 || pendingFiles.length > 0;
+      btn.disabled = !hasContent;
+    }
+
+    text.addEventListener("input", updateBtn);
+
+    function addFiles(fileList) {
+      const files = Array.from(fileList).filter(f => f.type.startsWith("image/"));
+      let processed = 0;
+      if (files.length === 0) return;
+      files.forEach(file => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          pendingFiles.push({ dataUrl: e.target.result, name: file.name });
+          renderPreviews();
+          updateBtn();
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function renderPreviews() {
+      previewRow.innerHTML = pendingFiles.map((f, i) => `
+        <div class="preview-wrap">
+          <img class="preview" src="${f.dataUrl}" alt="${escapeHtml(f.name)}" />
+          <button class="preview-remove" data-i="${i}" title="Remove">×</button>
+        </div>
+      `).join("");
+      previewRow.querySelectorAll(".preview-remove").forEach(b => {
+        b.addEventListener("click", () => {
+          pendingFiles.splice(Number(b.dataset.i), 1);
+          renderPreviews();
+          updateBtn();
+        });
+      });
+      previewRow.querySelectorAll(".preview").forEach(im => {
+        im.addEventListener("click", () => openLightbox(im.src));
+      });
+    }
+
+    fileInput.addEventListener("change", (e) => addFiles(e.target.files));
+
+    ["dragenter", "dragover"].forEach(evt =>
+      fileArea.addEventListener(evt, (e) => { e.preventDefault(); fileArea.classList.add("drag"); })
+    );
+    ["dragleave", "drop"].forEach(evt =>
+      fileArea.addEventListener(evt, (e) => { e.preventDefault(); fileArea.classList.remove("drag"); })
+    );
+    fileArea.addEventListener("drop", (e) => {
+      e.preventDefault();
+      addFiles(e.dataTransfer.files);
+    });
+
+    btn.addEventListener("click", () => {
+      if (!activeFeatureId) return;
+      const f = FEATURES.find(x => x.id === activeFeatureId);
+      const item = {
+        ts: Date.now(),
+        author: f.giver.name, // in this prototype feedback is always attributed to the assigned giver
+        text: text.value.trim(),
+        images: pendingFiles.map(p => p.dataUrl)
+      };
+      if (!feedbackStore[activeFeatureId]) feedbackStore[activeFeatureId] = [];
+      feedbackStore[activeFeatureId].push(item);
+      saveStore();
+      text.value = "";
+      pendingFiles = [];
+      fileInput.value = "";
+      renderPreviews();
+      updateBtn();
+      renderComments();
+      renderGrid(document.getElementById("searchInput").value);
+      renderStats();
+    });
+  }
+
+  // ==== LIGHTBOX ====
+  function openLightbox(src) {
+    document.getElementById("lightboxImg").src = src;
+    document.getElementById("lightbox").classList.add("open");
+  }
+  document.getElementById("lightbox").addEventListener("click", () => {
+    document.getElementById("lightbox").classList.remove("open");
+  });
+
+  // ==== INIT ====
+  document.getElementById("closeBtn").addEventListener("click", closePanel);
+  document.getElementById("backdrop").addEventListener("click", closePanel);
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      if (document.getElementById("lightbox").classList.contains("open")) {
+        document.getElementById("lightbox").classList.remove("open");
+      } else {
+        closePanel();
+      }
+    }
+  });
+  document.getElementById("searchInput").addEventListener("input", (e) => renderGrid(e.target.value));
+
+  setupForm();
+  renderGrid();
+  renderStats();
+</script>
+</body>
+</html>
